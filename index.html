@@ -58,7 +58,7 @@
           <label><span>Объём двигателя, см³</span>
             <input data-field="engineCc" type="number" min="0" step="1" inputmode="numeric"></label>
           <label data-markets="by_direct"><span>Клиренс, мм</span>
-            <input data-field="groundClearanceMm" type="number" min="1" step="1" inputmode="decimal" placeholder="Например, 165"></label>
+            <input data-field="groundClearanceMm" type="number" min="1" step="any" inputmode="decimal" placeholder="Например, 165"></label>
           <label data-markets="ru"><span>Мощность, л.с. <small>(гибрид — ДВС + электро)</small></span>
             <input data-field="powerHp" type="number" min="0" step="1" inputmode="numeric"></label>
           <label data-markets="ru"><span>Ввоз в РФ</span>
@@ -99,7 +99,8 @@
       <section class="card" data-markets="by_direct" hidden>
         <h2 id="directRouteTitle">Доставка в Беларусь</h2>
         <p class="note" id="directRouteStatus" role="status"></p>
-        <p class="note">Клайпеда — клиренс до 165 мм включительно для всех машин. Дополнительно — объём до 1 900 см³ включительно или возраст старше 5 лет. Для остальных машин — Грузия (Поти).</p>
+        <p class="note"><strong>Ограничения ЕС для легковых авто:</strong> бензин/дизель — запрет при объёме свыше 1 900 см³ и клиренсе от 165 мм включительно; гибриды (включая PHEV) и электро — при клиренсе от 165 мм включительно. Возраст автомобиля не отменяет этот запрет.</p>
+        <p class="note">Проверка по ст. 1bb и приложению XVIII Регламента (ЕС) № 765/2006, <a href="https://mano.muitine.lt/en/knowledge-bank/prohibitions-and-restrictions/international-sanctions/restrictions-export-passenger-vehicles-belarus" target="_blank" rel="noopener noreferrer">разъяснение таможни Литвы</a> (15.09.2026, сверено 22.12.2026). Порог 1 500 см³ и возраст 5 лет не являются универсальными критериями этого запрета. Оформление, прочие ограничения и стоимость согласуйте по VIN с перевозчиком; расчёт Поти также не подтверждает законность или доступность перевозки.</p>
         <div class="grid">
           <label><span>Порт / штат отправления в США</span>
             <select data-field="directPort"><option value="NJ">NJ — Нью-Джерси</option><option value="GA">GA — Джорджия</option><option value="FL">FL — Флорида</option><option value="TX">TX — Техас</option><option value="CA">CA — Калифорния</option></select></label>
@@ -173,6 +174,6 @@
   <footer class="foot">Данные хранятся в этом браузере. Чтобы перенести расчёт — «Ссылка» или «Экспорт».</footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=14"></script>
+  <script type="module" src="app.js?v=15"></script>
 </body>
 </html>

@@ -356,25 +356,39 @@ const POTI_TRANSPORT_USD = { sedan: 2150, suv: 2150, xl: 2350, oversize: 4300 };
 const DIRECT_CUSTOMS_USD = { directCustomsFee: 40.08, directBroker: 100.19, directWarehouse: 116.89 };
 const DIRECT_EXCLUDED = new Set(["shipping", "service", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "c12", "c13"]);
 
-// Правило маршрутизации, заданное пользователем. Клиренс ограничен для всех авто.
-export function deliveryRoute(s, today = new Date()) {
-  const clearance = num(s.groundClearanceMm);
-  if (clearance <= 0) return {
-    via: "poti",
-    reason: "Предварительно через Грузию (Поти) — укажите клиренс для подбора маршрута.",
-    warn: "Укажите клиренс — пока рассчитана доставка через Грузию (Поти).",
-  };
-  if (clearance > 165) return { via: "poti", reason: "Через Грузию (Поти) — клиренс больше 165 мм." };
-  const cc = num(s.engineCc);
-  if ((cc > 0 && cc <= 1900) || byCarAgeGroup(s, today) === 2) {
-    return { via: "klaipeda", reason: "Через Клайпеду — клиренс до 165 мм, объём до 1,9 л или возраст старше 5 лет." };
-  }
-  if (cc <= 0) return {
-    via: "poti",
-    reason: "Предварительно через Грузию (Поти) — укажите объём двигателя.",
-    warn: "Укажите объём двигателя для подбора маршрута.",
-  };
-  return { via: "poti", reason: "Через Грузию (Поти) — объём больше 1,9 л, возраст не превышает 5 лет." };
+// Регламент ЕС № 765/2006, ст. 1bb, приложение XVIII.
+// Разъяснение таможни Литвы от 15.09.2026; сверено 22.12.2026.
+// https://mano.muitine.lt/en/knowledge-bank/prohibitions-and-restrictions/international-sanctions/restrictions-export-passenger-vehicles-belarus
+// Проверяем обычные легковые автомобили; HEV и PHEV используют один тип hybrid.
+// Возраст не является исключением из указанного запрета. Тариф — лишь оценка.
+export function deliveryRoute(s) {
+  const cc = Number(s.engineCc);
+  const clearance = Number(s.groundClearanceMm);
+  const validCc = Number.isInteger(cc) && cc > 0;
+  const validClearance = Number.isFinite(clearance) && clearance > 0;
+  const ice = s.fuel === "petrol" || s.fuel === "diesel";
+  const electrified = s.fuel === "hybrid" || s.fuel === "electric";
+  const pending = (reason) => ({
+    via: "poti", status: "unknown",
+    reason: `Клайпеда: недостаточно данных — ${reason}. Пока показана оценка по тарифу Поти.`,
+    warn: `Уточните параметры автомобиля: ${reason}. Маршрут и тариф не подтверждены.`,
+  });
+  const blocked = (reason) => ({
+    via: "poti", status: "blocked",
+    reason: `Клайпеда: запрещено по указанным критериям ЕС — ${reason}. Показана оценка по тарифу Поти.`,
+    warn: "Вывоз через Литву запрещён по указанным критериям. Доступность и законность любой другой перевозки проверяются отдельно.",
+  });
+  const clear = (reason) => ({
+    via: "klaipeda", status: "not-restricted",
+    reason: `Клайпеда: по проверяемым критериям запрет не выявлен — ${reason}. Тариф предварительный.`,
+    warn: "До покупки согласуйте конкретный VIN, код ТН ВЭД, документы и тариф с перевозчиком: проверка не гарантирует таможенное оформление.",
+  });
+  if (!ice && !electrified) return pending("уточните тип силовой установки");
+  if (ice && validCc && cc <= 1900) return clear("ДВС до 1900 см³ включительно, независимо от клиренса");
+  if (ice && !validCc) return pending("укажите объём ДВС в см³");
+  if (!validClearance) return pending("укажите заводской клиренс в мм");
+  if (clearance < 165) return clear("клиренс меньше 165 мм");
+  return blocked(ice ? "ДВС свыше 1900 см³ и клиренс от 165 мм" : "гибрид или электромобиль с клиренсом от 165 мм");
 }
 
 export function costsForMarket(s) {

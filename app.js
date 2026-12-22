@@ -1,4 +1,4 @@
-import { compute, carAge, byCarAgeGroup, costsForMarket, costDetail, deliveryRoute, auctionFeeBreakdown, PLATFORM_FIXED } from "./calc.js?v=14";
+import { compute, carAge, byCarAgeGroup, costsForMarket, costDetail, deliveryRoute, auctionFeeBreakdown, PLATFORM_FIXED } from "./calc.js?v=15";
 import {
   defaultCalc as baseCalc, defaultCosts as baseCosts, defaultPerMarket, SERVICE_PACKAGES, MARKETS,
   FUELS as CAR_FUELS, FUELS_MOTO, manualDefaultsFor, PER_MARKET_FIELDS, DIRECT_COSTS, DIRECT_MANUAL_DEFAULTS,
@@ -183,7 +183,9 @@ function renderDeliveryRoute() {
   const route = deliveryRoute(c);
   const klaipeda = route.via === "klaipeda";
   title.textContent = klaipeda ? "США → Клайпеда → Беларусь" : "США → Поти → Беларусь";
-  $("#directRouteStatus").textContent = route.reason;
+  const status = $("#directRouteStatus");
+  status.textContent = route.reason;
+  status.className = route.status === "not-restricted" ? "note" : "warn";
   $("#directContainerField").hidden = !klaipeda;
   $("#directSeaQuoteField").hidden = !klaipeda || c.directSize !== "oversize";
   $('[data-field="directSize"] option[value="xl"]').textContent = klaipeda
@@ -370,7 +372,7 @@ async function fetchRates(manual) {
 // ---------- события ----------
 const NUMERIC = new Set(["repairCost", "shippingPoti", "servicePackage", "lotPrice", "engineCc", "powerHp", "age",
   "eurUsd", "usdRub", "usdGel", "usdByn", "markupPct", "marketMin", "byCustomsValueUsd", "directUsShipping", "groundClearanceMm", "directSeaQuoteUsd"]);
-const ROUTE_FIELDS = new Set(["engineCc", "groundClearanceMm", "prodDate", "age", "directCustomsProvider", "directSize"]);
+const ROUTE_FIELDS = new Set(["fuel", "engineCc", "groundClearanceMm", "directCustomsProvider", "directSize"]);
 
 document.addEventListener("input", (e) => {
   const el = e.target;
